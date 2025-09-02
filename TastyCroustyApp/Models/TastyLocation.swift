@@ -5,4 +5,3 @@ struct TastyLocation: Hashable {
     let coordinate: CLLocation
     let website: String
 }
-

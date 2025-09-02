@@ -44,19 +44,19 @@ struct TastyDetailView: View {
 
             Spacer()
 
-            Button(action: {
-                showSafari = true
-            }) {
-                Text("Commander")
-                    .font(.headline)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color.green)
-                    .foregroundColor(.white)
-                    .cornerRadius(0)
-            }
-            .sheet(isPresented: $showSafari) {
-                if let url = URL(string: location.website) {
+            if let url = URL(string: location.website) {
+                Button(action: {
+                    showSafari = true
+                }) {
+                    Text("Commander")
+                        .font(.headline)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(Color.green)
+                        .foregroundColor(.white)
+                        .cornerRadius(0)
+                }
+                .sheet(isPresented: $showSafari) {
                     SafariView(url: url)
                         .ignoresSafeArea()
                 }

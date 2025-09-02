@@ -1,18 +1,19 @@
 import SwiftUI
 import CoreLocation
+import FirebaseFirestore
 
 struct ContentView: View {
     @StateObject private var locationManager = LocationManager()
     @State private var navigationPath = NavigationPath()
     @State private var hasNavigatedToNearest = false
-    @State private var tastyLocations: [TastyLocation] = []
+    @StateObject private var viewModel = TastyViewModel()
 
     init() {
         NavigationBarTheme.setup()
     }
 
     func findNearestTasty(from userLocation: CLLocation) -> TastyLocation? {
-        tastyLocations.min {
+        viewModel.tastyLocations.min {
             userLocation.distance(from: $0.coordinate) < userLocation.distance(from: $1.coordinate)
         }
     }
@@ -20,7 +21,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack(path: $navigationPath) {
             VStack {
-                List(tastyLocations, id: \.self) { location in
+                List(viewModel.tastyLocations, id: \.self) { location in
                     NavigationLink(value: location) {
                         HStack(spacing: 12) {
                             Image("ykwAGdW__400x400")
@@ -39,17 +40,17 @@ struct ContentView: View {
                 }
                 .scrollContentBackground(.hidden)
             }
-            .onAppear {
-                            tastyLocations = loadTastyLocations()
-                        }
             .navigationTitle("Tasty Crousty")
             .navigationDestination(for: TastyLocation.self) { location in
                 TastyDetailView(location: location)
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .onChange(of: locationManager.location) {
+            .onAppear {
+                viewModel.fetchTastyLocations() // load data from Firebase
+            }
+            .onChange(of: locationManager.location) { oldValue, newValue in
                 guard !hasNavigatedToNearest,
-                      let loc = locationManager.location,
+                      let loc = newValue,
                       let nearest = findNearestTasty(from: loc) else { return }
                 navigationPath.append(nearest)
                 hasNavigatedToNearest = true
@@ -58,9 +59,8 @@ struct ContentView: View {
     }
 }
 
-
 #Preview {
     NavigationStack {
-                    ContentView()
-                }
+        ContentView()
+    }
 }
