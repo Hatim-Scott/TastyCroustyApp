@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var navigationPath = NavigationPath()
     @State private var hasNavigatedToNearest = false
     @StateObject private var viewModel = TastyViewModel()
+    @State private var showList = false
 
     init() {
         NavigationBarTheme.setup()
@@ -20,35 +21,59 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack(path: $navigationPath) {
-            VStack {
-                List(viewModel.tastyLocations, id: \.self) { location in
-                    NavigationLink(value: location) {
-                        HStack(spacing: 12) {
-                            Image("ykwAGdW__400x400")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 80, height: 80)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
-                            Text(location.name)
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                        }
-                        .padding(.vertical, 8)
-                    }
-                    .listRowBackground(Color.clear)
-                    .buttonStyle(.plain)
+            MapView(
+                tastyLocations: viewModel.tastyLocations,
+                userLocation: locationManager.location,
+                onSelect: { location in
+                    navigationPath.append(location)
                 }
-                .scrollContentBackground(.hidden)
+            )
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Tasty Crousty")
+                        .font(.custom("Pricedown-Black", size: 40))
+                        .foregroundColor(.black)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.bottom)
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: { showList.toggle() }) {
+                        Image(systemName: "list.bullet")
+                            .font(.system(size: 18, weight: .semibold))
+                    }
+                    .tint(.black)
+                }
             }
-            .navigationTitle("Tasty Crousty")
+ 
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarBackground(Color(.systemPink), for: .navigationBar)
+            .toolbarColorScheme(.light, for: .navigationBar)
+            .navigationBarTitleDisplayMode(.inline)
+
+
+            .sheet(isPresented: $showList) {
+                RestaurantListView(
+                    locations: viewModel.tastyLocations,
+                    onSelect: { location in
+                        showList = false
+                        navigationPath.append(location)
+                    }
+                )
+            }
+
+
             .navigationDestination(for: TastyLocation.self) { location in
                 TastyDetailView(location: location)
                     .navigationBarTitleDisplayMode(.inline)
             }
-            .onAppear {
-                viewModel.fetchTastyLocations() // load data from Firebase
+
+
+            .task {
+                viewModel.fetchTastyLocations()
             }
-            .onChange(of: locationManager.location) { oldValue, newValue in
+
+
+            .onChange(of: locationManager.location, initial: false) { oldValue, newValue in
                 guard !hasNavigatedToNearest,
                       let loc = newValue,
                       let nearest = findNearestTasty(from: loc) else { return }

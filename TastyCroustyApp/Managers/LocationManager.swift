@@ -32,11 +32,3 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         self.error = error.localizedDescription
     }
 }
-
-//
-//  LocationManager.swift
-//  Test
-//
-//  Created by Mehdi Ammor on 30/07/2025.
-//
-

@@ -21,6 +21,10 @@ struct TastyCroustyAppApp: App {
     
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
     
+    init() {
+            NavigationBarTheme.setup()
+        }
+    
     var body: some Scene {
         WindowGroup {
             ContentView()

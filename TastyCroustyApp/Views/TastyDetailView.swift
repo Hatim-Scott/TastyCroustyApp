@@ -9,11 +9,7 @@ struct TastyDetailView: View {
         VStack {
             ScrollView {
                 VStack(spacing: 24) {
-                    Text(location.name)
-                        .font(.largeTitle)
-                        .bold()
-                        .padding(.top)
-
+                    Spacer()
                     VStack(spacing: 8) {
                         Text("🎉 Félicitations ! 🎉")
                             .font(.title3)
