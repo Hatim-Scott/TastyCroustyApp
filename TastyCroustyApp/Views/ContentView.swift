@@ -9,10 +9,6 @@ struct ContentView: View {
     @StateObject private var viewModel = TastyViewModel()
     @State private var showList = false
 
-    init() {
-        NavigationBarTheme.setup()
-    }
-
     func findNearestTasty(from userLocation: CLLocation) -> TastyLocation? {
         viewModel.tastyLocations.min {
             userLocation.distance(from: $0.coordinate) < userLocation.distance(from: $1.coordinate)
